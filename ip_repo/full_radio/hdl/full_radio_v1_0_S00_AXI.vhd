@@ -535,7 +535,7 @@ begin
     );
     filt_2_q_scaled <= filt_2_q_out(15 downto 0);
     
-    m_axis_tvalid <= filt_2_i_valid and filt_2_q_valid;
+    m_axis_tvalid <= (filt_2_i_valid and filt_2_q_valid) and not slv_reg2(1);
     m_axis_tdata <= filt_2_i_scaled & filt_2_q_scaled;
     
     process(S_AXI_ACLK)

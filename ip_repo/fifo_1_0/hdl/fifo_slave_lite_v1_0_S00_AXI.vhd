@@ -317,7 +317,7 @@ begin
         -- FIFO count 
         (31 downto 11 => '0') & FIFO_DATA_COUNT when (axi_araddr(3 downto 2) = "10") else
         -- Debug write count
-         FIFO_WRITE_COUNT when (axi_araddr(3 downto 0) = "00") else
+         FIFO_WRITE_COUNT when (axi_araddr(3 downto 2) = "11") else
         (others => '0');
 
 	-- Add user logic here
@@ -325,7 +325,7 @@ begin
     (
         S_AXI_ARVALID = '1'
         and axi_arready = '1'
-        and S_AXI_ARADDR(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "00"
+        and axi_araddr(3 downto 2) = "00"
         and FIFO_EMPTY = '0'
     ) else '0';
     

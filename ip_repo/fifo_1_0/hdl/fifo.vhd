@@ -182,8 +182,8 @@ fifo_slave_stream_v1_0_S_AXIS_inst : fifo_slave_stream_v1_0_S_AXIS
 	);
 
 	-- Add user logic here
-    fifo_empty <= '1' when fifo_data_count = to_unsigned(0, 10) else '0';
-    fifo_full <= '1' when fifo_data_count = to_unsigned(FIFO_DEPTH, 10)  else '0';
+    fifo_empty <= '1' when fifo_data_count = to_unsigned(0, 11) else '0';
+    fifo_full <= '1' when fifo_data_count = to_unsigned(FIFO_DEPTH, 11)  else '0';
     
     process(s_axis_aclk)
         variable can_write : std_logic; 

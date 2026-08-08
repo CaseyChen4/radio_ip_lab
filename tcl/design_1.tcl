@@ -135,8 +135,9 @@ xilinx.com:ip:processing_system7:5.5\
 xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:ip:system_ila:1.1\
 xilinx.com:ip:xpm_cdc_gen:1.0\
-xilinx.com:user:fifo:1.0\
 xilinx.com:ip:axis_broadcaster:1.1\
+xilinx.com:ip:axi_fifo_mm_s:4.3\
+xilinx.com:ip:xlconstant:1.1\
 "
 
    set list_ips_missing ""
@@ -604,9 +605,6 @@ proc create_root_design { parentCell } {
   ] $xpm_cdc_gen_0
 
 
-  # Create instance: fifo_0, and set properties
-  set fifo_0 [ create_bd_cell -type ip -vlnv xilinx.com:user:fifo:1.0 fifo_0 ]
-
   # Create instance: axis_broadcaster_0, and set properties
   set axis_broadcaster_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_broadcaster:1.1 axis_broadcaster_0 ]
   set_property -dict [list \
@@ -636,8 +634,26 @@ proc create_root_design { parentCell } {
   # Create instance: rst_clk125_125M, and set properties
   set rst_clk125_125M [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_clk125_125M ]
 
+  # Create instance: axi_fifo_mm_s_0, and set properties
+  set axi_fifo_mm_s_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_fifo_mm_s:4.3 axi_fifo_mm_s_0 ]
+  set_property -dict [list \
+    CONFIG.C_RX_FIFO_DEPTH {1024} \
+    CONFIG.C_RX_FIFO_PE_THRESHOLD {5} \
+    CONFIG.C_RX_FIFO_PF_THRESHOLD {507} \
+    CONFIG.C_TX_FIFO_DEPTH {512} \
+    CONFIG.C_TX_FIFO_PE_THRESHOLD {5} \
+    CONFIG.C_TX_FIFO_PF_THRESHOLD {507} \
+    CONFIG.C_USE_RX_DATA {1} \
+    CONFIG.C_USE_TX_CTRL {0} \
+    CONFIG.C_USE_TX_DATA {0} \
+  ] $axi_fifo_mm_s_0
+
+
+  # Create instance: xlconstant_0, and set properties
+  set xlconstant_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 xlconstant_0 ]
+
   # Create interface connections
-  connect_bd_intf_net -intf_net axis_broadcaster_0_M00_AXIS [get_bd_intf_pins axis_broadcaster_0/M00_AXIS] [get_bd_intf_pins fifo_0/S_AXIS]
+  connect_bd_intf_net -intf_net axis_broadcaster_0_M00_AXIS [get_bd_intf_pins axis_broadcaster_0/M00_AXIS] [get_bd_intf_pins axi_fifo_mm_s_0/AXI_STR_RXD]
   connect_bd_intf_net -intf_net axis_broadcaster_0_M01_AXIS [get_bd_intf_pins axis_broadcaster_0/M01_AXIS] [get_bd_intf_pins lowlevel_dac_intfc_0/data_in]
   connect_bd_intf_net -intf_net full_radio_0_m_axis [get_bd_intf_pins full_radio_0/m_axis] [get_bd_intf_pins axis_broadcaster_0/S_AXIS]
 connect_bd_intf_net -intf_net [get_bd_intf_nets full_radio_0_m_axis] [get_bd_intf_pins full_radio_0/m_axis] [get_bd_intf_pins system_ila_0/SLOT_0_AXIS]
@@ -647,7 +663,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets full_radio_0_m_axis] [get_bd_int
   connect_bd_intf_net -intf_net processing_system7_0_M_AXI_GP0 [get_bd_intf_pins processing_system7_0/M_AXI_GP0] [get_bd_intf_pins ps7_0_axi_periph/S00_AXI]
   connect_bd_intf_net -intf_net ps7_0_axi_periph_M00_AXI [get_bd_intf_pins full_radio_0/S00_AXI] [get_bd_intf_pins ps7_0_axi_periph/M00_AXI]
 connect_bd_intf_net -intf_net [get_bd_intf_nets ps7_0_axi_periph_M00_AXI] [get_bd_intf_pins full_radio_0/S00_AXI] [get_bd_intf_pins system_ila_0/SLOT_1_AXI]
-  connect_bd_intf_net -intf_net ps7_0_axi_periph_M01_AXI [get_bd_intf_pins ps7_0_axi_periph/M01_AXI] [get_bd_intf_pins fifo_0/S00_AXI]
+  connect_bd_intf_net -intf_net ps7_0_axi_periph_M01_AXI [get_bd_intf_pins ps7_0_axi_periph/M01_AXI] [get_bd_intf_pins axi_fifo_mm_s_0/S_AXI]
 
   # Create port connections
   connect_bd_net -net lowlevel_dac_intfc_0_bclk  [get_bd_pins lowlevel_dac_intfc_0/bclk] \
@@ -667,7 +683,8 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets ps7_0_axi_periph_M00_AXI] [get_b
   [get_bd_pins rst_ps7_0_125M/ext_reset_in] \
   [get_bd_pins rst_clk125_125M/ext_reset_in]
   connect_bd_net -net rst_clk125_125M_peripheral_aresetn  [get_bd_pins rst_clk125_125M/peripheral_aresetn] \
-  [get_bd_pins ps7_0_axi_periph/M01_ARESETN]
+  [get_bd_pins ps7_0_axi_periph/M01_ARESETN] \
+  [get_bd_pins axi_fifo_mm_s_0/s_axi_aresetn]
   connect_bd_net -net rst_ps7_0_125M_peripheral_aresetn  [get_bd_pins rst_ps7_0_125M/peripheral_aresetn] \
   [get_bd_pins ps7_0_axi_periph/ARESETN] \
   [get_bd_pins ps7_0_axi_periph/S00_ARESETN] \
@@ -680,20 +697,19 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets ps7_0_axi_periph_M00_AXI] [get_b
   [get_bd_pins axis_broadcaster_0/aclk] \
   [get_bd_pins ps7_0_axi_periph/M01_ACLK] \
   [get_bd_pins rst_clk125_125M/slowest_sync_clk] \
-  [get_bd_pins full_radio_0/s00_axi_aclk] \
-  [get_bd_pins fifo_0/s00_axi_aclk] \
-  [get_bd_pins fifo_0/s_axis_aclk]
+  [get_bd_pins axi_fifo_mm_s_0/s_axi_aclk] \
+  [get_bd_pins full_radio_0/s00_axi_aclk]
+  connect_bd_net -net xlconstant_0_dout  [get_bd_pins xlconstant_0/dout] \
+  [get_bd_pins axi_fifo_mm_s_0/axi_str_rxd_tlast]
   connect_bd_net -net xpm_cdc_gen_0_dest_rst_out  [get_bd_pins xpm_cdc_gen_0/dest_rst_out] \
   [get_bd_pins ps7_0_axi_periph/M00_ARESETN] \
   [get_bd_pins system_ila_0/resetn] \
   [get_bd_pins lowlevel_dac_intfc_0/resetn] \
   [get_bd_pins axis_broadcaster_0/aresetn] \
-  [get_bd_pins full_radio_0/s00_axi_aresetn] \
-  [get_bd_pins fifo_0/s00_axi_aresetn] \
-  [get_bd_pins fifo_0/s_axis_aresetn]
+  [get_bd_pins full_radio_0/s00_axi_aresetn]
 
   # Create address segments
-  assign_bd_address -offset 0x43C10000 -range 0x00010000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs fifo_0/S00_AXI/S00_AXI_reg] -force
+  assign_bd_address -offset 0x43C10000 -range 0x00010000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs axi_fifo_mm_s_0/S_AXI/Mem0] -force
   assign_bd_address -offset 0x43C00000 -range 0x00010000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs full_radio_0/S00_AXI/S00_AXI_reg] -force
 
 
